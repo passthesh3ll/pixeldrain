@@ -1,4 +1,3 @@
-# pixeldrain uploader
 # pip install requests requests-toolbelt tqdm colorama PySocks pymediainfo cryptography
 import argparse
 import base64
@@ -104,7 +103,7 @@ def attach_mediainfo(result, expire, proxies):
     """Upload the file's mediainfo report to PrivateBin and store the link in the result."""
     tqdm.write(f"{Fore.CYAN}[>] uploading mediainfo: {result['filename']}{Style.RESET_ALL}")
     try:
-        report = MediaInfo.parse(result['path'], output='TEXT')
+        report = MediaInfo.parse(result['path'], output='TEXT', full=False)
     except Exception as e:
         # unreadable file or missing mediainfo library: skip the mediainfo link for this file
         tqdm.write(f"{Fore.RED}[!] mediainfo error: {e}{Style.RESET_ALL}")
