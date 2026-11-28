@@ -16,6 +16,15 @@ init()
 PIXELDRAIN_UPLOAD_URL = "https://pixeldrain.com/api/file"
 
 
+def format_size(size_bytes):
+    """Format a size in binary units (GiB/MiB/KiB/B) truncated to whole units."""
+    units = ("B", "KiB", "MiB", "GiB", "TiB")
+    index = 0
+    while index < len(units) - 1 and size_bytes >= 1024 ** (index + 1):
+        index += 1
+    return f"{size_bytes >> (10 * index)}{units[index]}"
+
+
 class PositionManager:
     """Manages tqdm positions for parallel uploads."""
     def __init__(self, max_positions):
@@ -220,7 +229,7 @@ if __name__ == "__main__":
                 )
                 try:
                     with open(log_path, 'w', encoding='utf-8') as log_file:
-                        log_file.write(f"{result['link']}\n")
+                        log_file.write(f"{result['link']} - {result['filename']} - {format_size(os.path.getsize(result['path']))}\n")
                     print(f"{Fore.CYAN}[>] saved link to: {log_path}{Style.RESET_ALL}")
                 except Exception as e:
                     print(f"{Fore.RED}[!] error saving link: {str(e)}{Style.RESET_ALL}")
@@ -262,7 +271,7 @@ if __name__ == "__main__":
             try:
                 with open(folder_log_path, 'w', encoding='utf-8') as log_file:
                     for result in upload_results:
-                        log_file.write(f"{result['link']} - {result['filename']}\n")
+                        log_file.write(f"{result['link']} - {result['filename']} - {format_size(os.path.getsize(result['path']))}\n")
                 print(f"{Fore.CYAN}[>] saved {len(upload_results)} links to: {folder_log_path}{Style.RESET_ALL}")
             except Exception as e:
                 print(f"{Fore.RED}[!] error saving links file: {str(e)}{Style.RESET_ALL}")
@@ -275,7 +284,7 @@ if __name__ == "__main__":
     if upload_results:
         print(f"\n{Fore.YELLOW}[>] uploads finished ({len(upload_results)}/{total_files_count}){Style.RESET_ALL}")
         for result in upload_results:
-            print(f"{Fore.GREEN}[+] {result['link']}{Style.RESET_ALL} - {Fore.BLUE}{result['filename']}{Style.RESET_ALL}")
+            print(f"{Fore.GREEN}[+] {result['link']}{Style.RESET_ALL} - {Fore.BLUE}{result['filename']}{Style.RESET_ALL} - {format_size(os.path.getsize(result['path']))}")
     else:
         print(f"\n{Fore.RED}[!] no uploads completed successfully{Style.RESET_ALL}")
         sys.exit(1)
